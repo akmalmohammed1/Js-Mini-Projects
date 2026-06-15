@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors - Player vs Computer</title>
+
+    <style>
+        body{
+            text-align:center;
+            font-family:Arial, sans-serif;
+            margin-top:50px;
+        }
+
+        button{
+            padding:10px 20px;
+            margin:5px;
+            font-size:16px;
+            cursor:pointer;
+        }
+
+        #status{
+            font-size:24px;
+            margin:20px;
+        }
+
+        #result{
+            font-size:28px;
+            font-weight:bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>✊ Rock Paper Scissors — You vs Computer</h2>
+
+        <div id="scoreboard">
+            <div>Player: <span id="playerScore">0</span></div>
+            <div>Computer: <span id="computerScore">0</span></div>
+        </div>
+
+        <div id="status">Make your move</div>
+
+        <div id="choices">
+            <button class="choice" onclick="play('rock')">Rock</button>
+            <button class="choice" onclick="play('paper')">Paper</button>
+            <button class="choice" onclick="play('scissors')">Scissors</button>
+        </div>
+
+        <div id="result"></div>
+
+        <button id="reset" onclick="resetGame()">Reset Scores</button>
+    </div>
+
+    <script>
+        let playerScore = 0;
+        let computerScore = 0;
+        const TARGET_SCORE = 5;
+
+        function setChoicesEnabled(enabled){
+            const buttons = document.querySelectorAll('button.choice');
+            buttons.forEach(b => b.disabled = !enabled);
+        }
+
+        function play(choice){
+            // if game already finished, ignore
+            if(playerScore >= TARGET_SCORE || computerScore >= TARGET_SCORE) return;
+
+            const choices = ['rock','paper','scissors'];
+            const comp = choices[Math.floor(Math.random()*3)];
+
+            let resultText = '';
+
+            if(choice === comp){
+                resultText = '🤝 Draw — both chose ' + choice;
+            } else if(
+                (choice === 'rock' && comp === 'scissors') ||
+                (choice === 'paper' && comp === 'rock') ||
+                (choice === 'scissors' && comp === 'paper')
+            ){
+                playerScore++;
+                resultText = '✨ You Win! ' + choice + ' beats ' + comp;
+            } else {
+                computerScore++;
+                resultText = '😢 You Lose — ' + comp + ' beats ' + choice;
+            }
+
+            document.getElementById('playerScore').textContent = playerScore;
+            document.getElementById('computerScore').textContent = computerScore;
+            document.getElementById('result').textContent = resultText;
+            document.getElementById('status').textContent = 'Make your next move';
+
+            // check for winner
+            if(playerScore >= TARGET_SCORE || computerScore >= TARGET_SCORE){
+                const winnerText = playerScore > computerScore ? '🎉 You reached ' + TARGET_SCORE + ' points — You Win!' : '🎮 Computer reached ' + TARGET_SCORE + ' points — You Lose!';
+                document.getElementById('result').textContent = winnerText;
+                document.getElementById('status').textContent = 'Game Over';
+                setChoicesEnabled(false);
+            }
+        }
+
+        function resetGame(){
+            playerScore = 0;
+            computerScore = 0;
+            document.getElementById('playerScore').textContent = 0;
+            document.getElementById('computerScore').textContent = 0;
+            document.getElementById('result').textContent = '';
+            document.getElementById('status').textContent = 'Make your move';
+            setChoicesEnabled(true);
+        }
+
+        // ensure choices enabled on load
+        setChoicesEnabled(true);
+    </script>
+
+</body>
+</html>
